@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="WorkDNA - Understand your workload patterns and prevent burnout with intelligent task tracking.">
+    <title>WorkDNA — Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon"
+        href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%232563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3c4 0 8 4 8 8s-4 8-8 8"/><path d="M16 3c-4 0-8 4-8 8s4 8 8 8"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="16" y2="15"/></svg>'>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M8 3c4 0 8 4 8 8s-4 8-8 8" />
+                    <path d="M16 3c-4 0-8 4-8 8s4 8 8 8" />
+                    <line x1="8" y1="7" x2="16" y2="7" />
+                    <line x1="8" y1="11" x2="16" y2="11" />
+                    <line x1="8" y1="15" x2="16" y2="15" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="brand-name">WorkDNA</h2>
+                <p class="brand-sub">Work Pattern Awareness</p>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a href="tasks.html" class="nav-item">
+                <span class="nav-icon">📝</span> Tasks
+            </a>
+            <a href="insights.html" class="nav-item">
+                <span class="nav-icon">💡</span> Insights
+            </a>
+            <a href="history.html" class="nav-item">
+                <span class="nav-icon">🕒</span> History
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar user-avatar">...</div>
+                <div class="user-info">
+                    <p class="user-name user-display-name">Loading...</p>
+                    <p class="user-email user-display-email">...</p>
+                </div>
+            </div>
+            <button class="btn-logout" id="sign-out-btn">
+                <span class="icon">➤</span> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <section id="dashboard-view" class="view">
+            <header class="view-header">
+                <div>
+                    <h1>Welcome back</h1>
+                    <p class="date-display" id="current-date">Loading...</p>
+                </div>
+                <button class="btn-primary" onclick="toggleModal(true)">+ New Task</button>
+            </header>
+
+            <div class="dashboard-grid">
+                <div class="hero-card">
+                    <p>Today's Workload</p>
+                    <div class="workload-stats">
+                        <span id="stat-minutes">0</span> / <span id="stat-total-goal">0 min</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-labels">
+                            <span>Progress</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="dashboard-progress-fill"></div>
+                        </div>
+                    </div>
+                    <p class="on-track-msg">Add tasks to start tracking your daily workload.</p>
+                    <span class="card-icon-top">📈</span>
+                </div>
+
+                <div class="side-cards">
+                    <div class="status-card">
+                        <div class="card-header">
+                            <span class="card-label">Burnout Risk</span>
+                            <span class="warning-icon">⚠️</span>
+                        </div>
+                        <div class="burnout-value">
+                            <span id="burnout-level" class="level-low">LOW</span>
+                            <span class="badge">Stable</span>
+                        </div>
+                        <p class="card-hint">Your workload distribution is balanced. WorkDNA monitors your effort levels
+                            and schedule density to alert you early.</p>
+                    </div>
+                    <div class="tip-card">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Work Pattern Insight</strong>
+                            <p id="dynamic-insight">Start adding tasks to see personalized insights about your work
+                                patterns.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tasks-section">
+                <div class="section-header">
+                    <h3>Today's Tasks</h3>
+                    <span class="task-count" id="task-completion-ratio">0 / 0 completed</span>
+                </div>
+                <div class="task-list-container" id="task-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No tasks for today</p>
+                        <span>Click "+ New Task" to add your first task and start tracking.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Task Creation Modal -->
+    <div class="modal-overlay" id="task-modal" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Add New Task</h2>
+                <button class="close-btn" onclick="toggleModal(false)">✕</button>
+            </div>
+            <p class="modal-sub">Track your task to understand your workload patterns.</p>
+
+            <div class="form-group">
+                <label>Task Title</label>
+                <input type="text" id="task-title" placeholder="e.g. Prepare Q4 Presentation">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Duration (min)</label>
+                    <select id="task-duration">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">60 minutes</option>
+                        <option value="90">90 minutes</option>
+                        <option value="120">120 minutes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Deadline (Optional)</label>
+                    <input type="datetime-local" id="task-deadline">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label>Mental Effort (1-5)</label>
+                    <span class="level-badge" id="effort-val-display">Moderate (3)</span>
+                </div>
+                <input type="range" id="task-effort" min="1" max="5" value="3" oninput="updateEffortLabel(this.value)">
+                <div class="range-labels">
+                    <span>Quick Task</span>
+                    <span>Intense Focus</span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-ghost" onclick="toggleModal(false)">Cancel</button>
+                <button class="btn-primary" id="submit-task">Create Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

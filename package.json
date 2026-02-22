@@ -1,0 +1,21 @@
+{
+  "name": "workdna-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.995.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/client-eventbridge": "^3.995.0",
+    "@aws-sdk/client-ses": "^3.995.0",
+    "@aws-sdk/client-sns": "^3.995.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.0.0",
+    "express": "^4.22.1",
+    "jsonwebtoken": "^9.0.3",
+    "jwks-rsa": "^3.2.2",
+    "uuid": "^9.0.0"
+  }
+}

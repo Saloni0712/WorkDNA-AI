@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WorkDNA Insights - Understand your work patterns and optimize your workload.">
+    <title>WorkDNA — Insights</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon"
+        href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%232563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3c4 0 8 4 8 8s-4 8-8 8"/><path d="M16 3c-4 0-8 4-8 8s4 8 8 8"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="16" y2="15"/></svg>'>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M8 3c4 0 8 4 8 8s-4 8-8 8" />
+                    <path d="M16 3c-4 0-8 4-8 8s4 8 8 8" />
+                    <line x1="8" y1="7" x2="16" y2="7" />
+                    <line x1="8" y1="11" x2="16" y2="11" />
+                    <line x1="8" y1="15" x2="16" y2="15" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="brand-name">WorkDNA</h2>
+                <p class="brand-sub">Work Pattern Awareness</p>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+            <a href="tasks.html" class="nav-item"><span class="nav-icon">📝</span> Tasks</a>
+            <a href="insights.html" class="nav-item active"><span class="nav-icon">💡</span> Insights</a>
+            <a href="history.html" class="nav-item"><span class="nav-icon">🕒</span> History</a>
+            <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar user-avatar">...</div>
+                <div class="user-info">
+                    <p class="user-name user-display-name">Loading...</p>
+                    <p class="user-email user-display-email">...</p>
+                </div>
+            </div>
+            <button class="btn-logout" id="sign-out-btn"><span class="icon">➤</span> Sign Out</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <h1>Productivity Insights</h1>
+        <p class="subtitle">Understand your work patterns and avoid silent overload.</p>
+
+        <div class="card full-width" style="border-left: 4px solid var(--success); margin-bottom: 24px;">
+            <h3>📌 Goal of the Week</h3>
+            <input type="text" id="weekGoal" class="goal-input" placeholder="Enter your main objective for this week..."
+                onchange="saveGoal(this.value)">
+            <p style="font-size: 12px; color: var(--text-faint); margin-top: 8px;">Setting one major focus increases
+                completion rates by 22%.</p>
+        </div>
+
+        <div class="insights-grid">
+            <div class="card" style="text-align:center;">
+                <h3>🔥 Completion Streak</h3>
+                <div id="streakVal" class="streak-fire">0</div>
+                <p style="color: var(--text-muted); margin:0;">Consecutive days with completions</p>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <h3>📊 Workload This Week</h3>
+                <div id="weeklyLoad" class="streak-fire" style="color: var(--primary);">—</div>
+                <p id="weeklyComparison" style="color: var(--text-muted); margin:0;">Loading comparison...</p>
+            </div>
+
+            <div id="effortAlert" class="card"
+                style="border: 2px solid var(--danger); background: var(--danger-bg); display: none;">
+                <h3 style="margin-top:0; color: var(--danger);">⚠️ Complexity Alert</h3>
+                <p id="effortMsg" style="font-size:14px; color: var(--danger);">Your workload is becoming highly
+                    complex.</p>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">Consider delegating or postponing
+                    tasks with Effort Score 4-5. Spacing them with lighter tasks helps maintain focus.</p>
+            </div>
+
+            <div class="card" id="patternCard">
+                <h3>🧠 Work Pattern Analysis</h3>
+                <ul id="patternList"
+                    style="line-height: 2; color: var(--text-secondary); font-size: 14px; padding-left: 18px;">
+                    <li>Analyzing your patterns...</li>
+                </ul>
+            </div>
+
+            <div class="card full-width">
+                <h3>Completion Trend</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Tasks created vs completed
+                    over time</p>
+                <canvas id="mainChart" style="max-height: 260px;"></canvas>
+            </div>
+
+            <div class="card full-width"
+                style="background: var(--primary-light); border-left: 4px solid var(--primary);">
+                <h3 style="margin-top:0;">💡 AI Suggestion Box</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Based on your work patterns,
+                    here are personalized suggestions:</p>
+                <ul id="suggestionList"
+                    style="line-height: 1.9; color: var(--text-secondary); font-size: 14px; padding-left: 18px;">
+                    <li>Calculating best work methods for you...</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const API = window.location.origin;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('weekGoal').value = localStorage.getItem('weeklyGoal') || "";
+            loadInsightsData();
+        });
+
+        function saveGoal(val) { localStorage.setItem('weeklyGoal', val); }
+
+        async function loadInsightsData() {
+            try {
+                const res = await fetch(`${API}/tasks`, {
+                    headers: authHeaders()
+                });
+                const tasks = await res.json();
+
+                updateStreak(tasks);
+                checkComplexity(tasks);
+                renderChart(tasks);
+                generateTips(tasks);
+                analyzePatterns(tasks);
+                analyzeWeeklyLoad(tasks);
+            } catch (e) { console.error(e); }
+        }
+
+        function updateStreak(tasks) {
+            const completedDates = [...new Set(tasks
+                .filter(t => t.status === 'completed' && t.completedAt)
+                .map(t => t.completedAt.substring(0, 10))
+            )].sort().reverse();
+
+            let streak = 0;
+            const today = new Date().toISOString().substring(0, 10);
+
+            for (let i = 0; i < completedDates.length; i++) {
+                const expected = new Date();
+                expected.setDate(expected.getDate() - i);
+                const expectedStr = expected.toISOString().substring(0, 10);
+
+                if (completedDates.includes(expectedStr)) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            document.getElementById('streakVal').innerText = streak;
+        }
+
+        function analyzeWeeklyLoad(tasks) {
+            const now = new Date();
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+
+            const lastWeekStart = new Date(weekStart);
+            lastWeekStart.setDate(lastWeekStart.getDate() - 7);
+
+            const thisWeek = tasks.filter(t => new Date(t.createdAt) >= weekStart);
+            const lastWeek = tasks.filter(t => {
+                const d = new Date(t.createdAt);
+                return d >= lastWeekStart && d < weekStart;
+            });
+
+            const thisTotal = thisWeek.reduce((s, t) => s + (Number(t.duration) || 0), 0);
+            const lastTotal = lastWeek.reduce((s, t) => s + (Number(t.duration) || 0), 0);
+
+            const loadEl = document.getElementById('weeklyLoad');
+            const compEl = document.getElementById('weeklyComparison');
+
+            loadEl.innerText = `${Math.round(thisTotal / 60)}h ${thisTotal % 60}m`;
+
+            if (lastTotal > 0) {
+                const pctChange = Math.round(((thisTotal - lastTotal) / lastTotal) * 100);
+                if (pctChange > 0) {
+                    compEl.innerText = `${pctChange}% heavier than last week`;
+                    compEl.style.color = 'var(--danger)';
+                } else if (pctChange < 0) {
+                    compEl.innerText = `${Math.abs(pctChange)}% lighter than last week`;
+                    compEl.style.color = 'var(--success)';
+                } else {
+                    compEl.innerText = `Same workload as last week`;
+                }
+            } else {
+                compEl.innerText = 'No data from last week to compare';
+            }
+        }
+
+        function analyzePatterns(tasks) {
+            const list = document.getElementById('patternList');
+            list.innerHTML = "";
+            const patterns = [];
+
+            // Check for consecutive heavy days
+            const dayMap = {};
+            tasks.forEach(t => {
+                const d = (t.createdAt || '').substring(0, 10);
+                if (!dayMap[d]) dayMap[d] = { total: 0, effort: 0, count: 0 };
+                dayMap[d].total += Number(t.duration) || 0;
+                dayMap[d].effort += Number(t.effortScore) || 3;
+                dayMap[d].count++;
+            });
+
+            const days = Object.keys(dayMap).sort().reverse();
+            let heavyDaysStreak = 0;
+            for (const d of days) {
+                const avgEffort = dayMap[d].effort / dayMap[d].count;
+                if (avgEffort >= 3.5 && dayMap[d].total >= 120) heavyDaysStreak++;
+                else break;
+            }
+
+            if (heavyDaysStreak >= 3) {
+                patterns.push(`<strong style="color:var(--danger)">⚠️ ${heavyDaysStreak} consecutive heavy days.</strong> Consider scheduling a lighter day soon.`);
+            }
+
+            // Check no light days
+            let hasLightDay = false;
+            const recentDays = days.slice(0, 7);
+            for (const d of recentDays) {
+                const avgEffort = dayMap[d].effort / dayMap[d].count;
+                if (avgEffort < 3 || dayMap[d].total < 60) { hasLightDay = true; break; }
+            }
+            if (recentDays.length >= 5 && !hasLightDay) {
+                patterns.push("No light days in the past week. Mix in some easier tasks to avoid mental fatigue.");
+            }
+
+            // Pending tasks
+            const pendingHigh = tasks.filter(t => t.status !== 'completed' && Number(t.effortScore) >= 4).length;
+            if (pendingHigh >= 3) {
+                patterns.push(`${pendingHigh} pending high-effort tasks. Try to tackle one at a time with breaks in between.`);
+            }
+
+            // Completion rate
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const rate = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+            patterns.push(`Overall completion rate: <strong>${rate}%</strong> (${completed}/${tasks.length} tasks)`);
+
+            if (patterns.length === 0) {
+                patterns.push("Not enough data yet. Keep adding tasks to see your work patterns.");
+            }
+
+            patterns.forEach(p => { const li = document.createElement('li'); li.innerHTML = p; list.appendChild(li); });
+        }
+
+        function checkComplexity(tasks) {
+            const highEffort = tasks.filter(t => t.status !== 'completed' && Number(t.effortScore) >= 4).length;
+            if (highEffort >= 2) {
+                document.getElementById('effortAlert').style.display = 'block';
+                document.getElementById('effortMsg').innerText = `You have ${highEffort} pending high-complexity tasks. Your workload pattern suggests spacing them out.`;
+            }
+        }
+
+        async function generateTips(tasks) {
+            const list = document.getElementById('suggestionList');
+            list.innerHTML = '<li>Generating AI insights...</li>';
+
+            try {
+                const res = await fetch(`${API}/ai/insights`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ tasks })
+                });
+
+                const data = await res.json();
+
+                if (data.insight) {
+                    // Parse markdown bullet list into HTML
+                    const lines = data.insight.split('\n').filter(l => l.trim());
+                    list.innerHTML = '';
+                    lines.forEach(line => {
+                        const li = document.createElement('li');
+                        li.innerHTML = line.replace(/^[-*•]\s*/, '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        list.appendChild(li);
+                    });
+                } else {
+                    generateFallbackTips(tasks);
+                }
+            } catch (err) {
+                console.error('AI insights error:', err);
+                generateFallbackTips(tasks);
+            }
+        }
+
+        function generateFallbackTips(tasks) {
+            const list = document.getElementById('suggestionList');
+            list.innerHTML = '';
+            const tips = [];
+
+            const pending = tasks.filter(t => t.status !== 'completed');
+            if (pending.length > 5) {
+                tips.push('<strong>Prioritization:</strong> You have many pending tasks. Focus on the 2 that deliver the most value.');
+            }
+            if (tasks.some(t => Number(t.effortScore) >= 5)) {
+                tips.push('<strong>Deep Work:</strong> For your most demanding tasks, block 90-minute focus sessions.');
+            }
+            tips.push('<strong>Recovery:</strong> Schedule at least one light day per week.');
+
+            tips.forEach(t => { const li = document.createElement('li'); li.innerHTML = t; list.appendChild(li); });
+        }
+
+        function renderChart(tasks) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            const dailyData = {};
+            tasks.forEach(t => {
+                const d = t.createdAt ? t.createdAt.substring(0, 10) : null;
+                if (d) {
+                    if (!dailyData[d]) dailyData[d] = { c: 0, f: 0 };
+                    dailyData[d].c++;
+                    if (t.status === 'completed') dailyData[d].f++;
+                }
+            });
+
+            const dates = Object.keys(dailyData).sort().slice(-14); // Last 14 days
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates.map(d => {
+                        const dt = new Date(d);
+                        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }),
+                    datasets: [
+                        {
+                            label: 'Created',
+                            data: dates.map(d => dailyData[d].c),
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Completed',
+                            data: dates.map(d => dailyData[d].f),
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: isDark ? '#CBD5E1' : '#64748B', font: { family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: isDark ? '#5A6B82' : '#94A3B8', font: { family: 'Inter', size: 11 } },
+                            grid: { color: isDark ? '#1E2D45' : '#F1F5F9' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: isDark ? '#5A6B82' : '#94A3B8', font: { family: 'Inter', size: 11 }, stepSize: 1 },
+                            grid: { color: isDark ? '#1E2D45' : '#F1F5F9' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

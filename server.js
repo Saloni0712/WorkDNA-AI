@@ -280,7 +280,7 @@ RULES:
 - Format as a bullet list with emoji prefixes
 - Do NOT diagnose burnout or give medical advice`;
 
-        const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+        const model = genAI.getGenerativeModel({ model: 'gemini-3-flash-preview' });
         const result = await model.generateContent(prompt);
         const text = result.response.text();
 
@@ -293,3 +293,4 @@ RULES:
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`WorkDNA API running on http://localhost:${PORT}`));
+
